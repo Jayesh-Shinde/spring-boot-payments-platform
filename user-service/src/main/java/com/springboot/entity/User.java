@@ -47,4 +47,12 @@ public class User {
         this.status = status;
         this.kycStatus = kycStatus;
     }
+
+    public void updateKycStatus(KycStatus newStatus) {
+        this.kycStatus = newStatus;
+    }
+
+    public void updateUserStatus(UserStatus newStatus) {
+        this.status = newStatus;
+    }
 }
