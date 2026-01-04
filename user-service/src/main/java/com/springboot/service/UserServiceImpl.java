@@ -1,5 +1,7 @@
 package com.springboot.service;
 
+import com.springboot.component.UserEventPublisher;
+import com.springboot.dto.events.UserCreatedEvent;
 import com.springboot.dto.exceptions.DuplicateRecordException;
 import com.springboot.dto.requests.UserRequest;
 import com.springboot.entity.KycStatus;
@@ -16,6 +18,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
+    private final UserEventPublisher userEventPublisher;
 
 
     @Override
@@ -27,12 +30,14 @@ public class UserServiceImpl implements UserService {
         if (userRepository.existsByPhone(requestBody.getPhone())) {
             throw new DuplicateRecordException("User with phone already exists");
         }
-        return userRepository.save(new User(requestBody.getEmail(),
+        var user = new User(requestBody.getEmail(),
                 requestBody.getFullName(),
                 requestBody.getPhone(),
                 UserStatus.valueOf(requestBody.getStatus()),
-                KycStatus.valueOf(requestBody.getKycStatus()))
-        );
+                KycStatus.valueOf(requestBody.getKycStatus()));
+        userRepository.save(user);
+        userEventPublisher.publish(new UserCreatedEvent(user.getId(), user.getEmail()));
+        return user;
     }
 
     @Override

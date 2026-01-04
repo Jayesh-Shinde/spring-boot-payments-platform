@@ -1,5 +1,7 @@
 package com.springboot.service;
 
+import com.springboot.component.UserEventPublisher;
+import com.springboot.dto.events.KycStatusUpdatedEvent;
 import com.springboot.dto.requests.UpdateUserKycServiceRequest;
 import com.springboot.dto.response.UserResponse;
 import com.springboot.entity.KycStatus;
@@ -17,6 +19,7 @@ import java.util.UUID;
 public class UserKycServiceImpl implements UserKycService {
 
     private final UserRepository userRepository;
+    private final UserEventPublisher userEventPublisher;
 
     @Override
     @Transactional
@@ -35,6 +38,7 @@ public class UserKycServiceImpl implements UserKycService {
             throw new RuntimeException("Invalid Kyc transition");
         }
         user.updateKycStatus(KycStatus.valueOf(request.getKycService()));
+        userEventPublisher.publish(new KycStatusUpdatedEvent(id, from.name(), to.name(), request.getComments()));
         return new UserResponse(
                 user.getId(),
                 user.getFullName(),

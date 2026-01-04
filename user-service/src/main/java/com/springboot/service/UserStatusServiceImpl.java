@@ -1,5 +1,7 @@
 package com.springboot.service;
 
+import com.springboot.component.UserEventPublisher;
+import com.springboot.dto.events.UserStatusChangeEvent;
 import com.springboot.dto.requests.UpdateUserStatusRequest;
 import com.springboot.dto.response.UserResponse;
 import com.springboot.entity.User;
@@ -16,6 +18,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserStatusServiceImpl implements UserStatusService {
     private final UserRepository userRepository;
+    private final UserEventPublisher userEventPublisher;
 
     @Override
     @Transactional
@@ -34,6 +37,7 @@ public class UserStatusServiceImpl implements UserStatusService {
             throw new RuntimeException("Invalid Status transition");
         }
         user.updateUserStatus(to);
+        userEventPublisher.publish(new UserStatusChangeEvent(id, from.name(), to.name(), request.getComments()));
         return new UserResponse(
                 user.getId(),
                 user.getFullName(),
